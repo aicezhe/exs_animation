@@ -156,6 +156,10 @@ def main():
     p.add_argument("--min-len", type=float, default=0.12, help="ignore sounds shorter than this, s")
     p.add_argument("--skip-start", type=float, default=0.0,
                    help="ignore sounds in the first N seconds (the thump of pressing record)")
+    p.add_argument("--skip-map", default="",
+                   help='per-file override of --skip-start, e.g. "vova/focus=2.5,vova/slack=2.5"')
+    p.add_argument("--max-len", type=float, default=1.4,
+                   help="segments longer than this (s) are probably merged words: they go to <out>_review/, not into the dataset")
     p.add_argument("--align", choices=["center", "start"], default="center",
                    help="where the word sits in the 1 s clip")
     p.add_argument("--pick-loudest", action="store_true",
@@ -172,6 +176,10 @@ def main():
     expected = sum(counts)
     n_samples = SR
 
+    skip_map = {}
+    for item in filter(None, a.skip_map.split(",")):
+        key, val = item.split("=")
+        skip_map[key.strip().lower()] = float(val)
     report = []
     files = sorted(f for f in a.src.rglob("*") if f.suffix.lower() in AUDIO_EXT and not f.name.startswith("."))
     if not files:
@@ -183,23 +191,24 @@ def main():
             report.append((speaker, word, "-", expected, "skipped (not a command word)"))
             continue
         y = read_audio(f)
+        skip = skip_map.get(f"{speaker}/{word}", a.skip_start)
         note = ""
         if a.auto:
             hits = []
             for m in range(4, 31):
                 for g in (0.25, 0.35, 0.5):
-                    sg, _, _ = find_segments(y, float(m), g, a.min_len, skip_start=a.skip_start)
+                    sg, _, _ = find_segments(y, float(m), g, a.min_len, skip_start=skip)
                     if len(sg) == expected:
                         hits.append((m, g))
             if hits:
                 m, g = hits[len(hits) // 2]            # middle of the working range = most stable
-                segs, db, floor = find_segments(y, float(m), g, a.min_len, skip_start=a.skip_start)
+                segs, db, floor = find_segments(y, float(m), g, a.min_len, skip_start=skip)
                 note = f" [auto: margin {m}, gap {g}, {len(hits)} settings work]"
             else:
-                segs, db, floor = find_segments(y, a.margin_db, a.min_gap, a.min_len, skip_start=a.skip_start)
+                segs, db, floor = find_segments(y, a.margin_db, a.min_gap, a.min_len, skip_start=skip)
                 note = " [auto: no setting gives the expected number]"
         else:
-            segs, db, floor = find_segments(y, a.margin_db, a.min_gap, a.min_len, skip_start=a.skip_start)
+            segs, db, floor = find_segments(y, a.margin_db, a.min_gap, a.min_len, skip_start=skip)
         found = len(segs)
         if a.pick_loudest and found > expected:
             power = [float(np.mean(y[s:e] ** 2)) for s, e in segs]
@@ -209,14 +218,24 @@ def main():
         status = "OK" if ok else ("FORCED" if a.force else "MISMATCH, nothing written")
         save_preview(a.out / "_preview" / f"{speaker}.{word}.png", y, segs, db, floor, counts,
                      f"{speaker} / {word}: found {found}, expected {expected}")
+        n_review = 0
         if (ok or a.force) and not a.dry_run:
             dst = a.out / speaker
             dst.mkdir(parents=True, exist_ok=True)
+            review_dst = a.out.parent / (a.out.name + "_review") / speaker
             for i, (s, e) in enumerate(segs[:expected]):
                 m, k = mode_of(i, counts)
                 clip = cut_clip(y, s, e, n_samples, a.align)
                 name = f"{word}.{speaker}.m{m}.{k:02d}.wav"
-                wavfile.write(dst / name, SR, (np.clip(clip, -1, 1) * 32767).astype(np.int16))
+                if (e - s) / SR > a.max_len:                     # probably two words glued together
+                    review_dst.mkdir(parents=True, exist_ok=True)
+                    target = review_dst / name
+                    n_review += 1
+                else:
+                    target = dst / name
+                wavfile.write(target, SR, (np.clip(clip, -1, 1) * 32767).astype(np.int16))
+            if n_review:
+                note += f" | {n_review} too long -> {review_dst.parent.name}/"
         note += boundary_check(segs, counts) if ok else ""
         longest = max(((e - s) / SR for s, e in segs), default=0.0)
         report.append((speaker, word, found, expected, f"{status}; longest {longest:.2f} s{note}"))
