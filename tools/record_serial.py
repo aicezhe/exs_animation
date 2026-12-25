@@ -9,6 +9,7 @@ Close Arduino Serial Monitor first (only one program can hold the port).
 """
 import argparse
 import glob
+import os
 import sys
 import time
 import wave
@@ -49,14 +50,19 @@ def main():
     data = bytearray()
     print("RECORDING - speak now", flush=True)
     deadline = time.time() + args.seconds + 5  # safety timeout
+    last_report = time.time()
     while len(data) < need and time.time() < deadline:
         data += ser.read(min(4096, need - len(data)))
+        if time.time() - last_report >= 30:  # progress line every 30 s
+            print(f"  {len(data) / (SAMPLE_RATE * SAMPLE_WIDTH):.0f} s of {args.seconds:.0f} s", flush=True)
+            last_report = time.time()
     ser.close()
     print("done", flush=True)
 
     if len(data) < need:
         sys.exit(f"Got only {len(data) / (SAMPLE_RATE * SAMPLE_WIDTH):.1f} s of audio, expected {args.seconds} s.")
 
+    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)  # create the output folder if missing
     with wave.open(args.out, "wb") as w:
         w.setnchannels(CHANNELS)
         w.setsampwidth(SAMPLE_WIDTH)
