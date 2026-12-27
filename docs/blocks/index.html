@@ -103,8 +103,6 @@
   <section class="view" data-view="how">
     <div class="topbar"><a class="back" href="#">← back</a><span class="mini">exs</span></div>
     <h2>How.</h2>
-    <p class="lead">From sound to action, block by block.</p>
-    <p class="lead" id="keyNote" style="margin-top:-18px;font-size:14px"></p>
     <div class="grid" id="grid"></div>
   </section>
 </main>
@@ -118,8 +116,6 @@
 /* The tiles come from window.EXS_BLOCKS (_shared/blocks.js): all 12 notebook blocks in notebook order.
    animated blocks have an animation page; the others open the code page. */
 const BLOCKS = window.EXS_BLOCKS;
-const ANIMATED = BLOCKS.filter(b => b.animated).length;
-document.getElementById('keyNote').textContent = BLOCKS.length + ' blocks of the notebook \u00b7 ' + ANIMATED + ' with animation';
 
 const grid = document.getElementById('grid');
 BLOCKS.forEach(b => {

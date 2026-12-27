@@ -8,7 +8,9 @@
 <style>
   * { box-sizing: border-box; }
   html { background: var(--bg); }
-  body { margin: 0; min-height: 100%; background: var(--page-bg); background-attachment: fixed; color: var(--ink); font-family: var(--body); overflow-x: hidden; }
+  /* the gradient lives on a fixed layer: it always fills the screen, however short the page is, and scrolling does not repaint it */
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--page-bg); pointer-events: none; }
+  body { margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--body); overflow-x: hidden; }
   main { max-width: 980px; margin: 0 auto; padding: 24px 20px 56px; }
   a { color: inherit; }
   .back, .pn a, .anim { display: inline-block; padding: 8px 14px; border: 1px solid var(--neon); border-radius: 999px; font-size: 14px; text-decoration: none;
@@ -22,7 +24,7 @@
   h1 { margin: 0; font: 700 clamp(28px, 4.4vw, 48px)/1.1 var(--head); letter-spacing: -.01em; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   .chip { font: 700 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--gray); color: var(--gray); }
   .sub { margin: 8px 0 0; color: var(--muted); font-size: 16px; }
-  .anim { margin-top: 12px; }
+  .anim { margin-top: 12px; } .anim[hidden] { display: none; }
 
   .cell { margin-top: 30px; }
   .note { margin: 0 0 8px; font-size: 15px; line-height: 1.4; color: var(--ink); }

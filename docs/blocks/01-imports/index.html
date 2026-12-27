@@ -360,14 +360,15 @@ cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', 
 cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') pointer.inside = false; });
 
 const pr = pts.map(() => ({ x: 0, y: 0, z: 0, s: 1, d: 0 }));
-const nodeState = NODES.map(() => ({ pop: 0, hw: 60, fs: 16 }));
+const nodeState = NODES.map(() => ({ pop: 0, hw: 60, fs: 16, flip: false }));
 let yaw = 0.6, pitch = 0, spin = 0, tiltX = 0, tiltY = 0, hold = 0, intro = 0, last = 0, activeId = null, shownId = null;
 
 function pick() {
   let best = null, bz = -1e9;
   for (let k = 0; k < N; k++) {
     const p = pr[k], st = nodeState[k];
-    if (pointer.x >= p.x - 12 && pointer.x <= p.x + 14 + st.hw && Math.abs(pointer.y - p.y) <= Math.max(12, st.fs * 0.75) && p.z > bz) { bz = p.z; best = k; }
+    const x0 = st.flip ? p.x - 14 - st.hw : p.x - 12, x1 = st.flip ? p.x + 12 : p.x + 14 + st.hw;   // a flipped label sits left of its dot
+    if (pointer.x >= x0 && pointer.x <= x1 && Math.abs(pointer.y - p.y) <= Math.max(12, st.fs * 0.75) && p.z > bz) { bz = p.z; best = k; }
   }
   return best;
 }
@@ -477,19 +478,22 @@ function frame(ts) {
     ctx.font = `${isImp ? 700 : 400} ${fs.toFixed(1)}px ${MONO}`;
     const tw = ctx.measureText(n.label).width;
     st.hw = tw + 8; st.fs = fs;
+    st.flip = o.x + 8 + tw > W - 6;   // would run off the right edge: draw the label to the left of the dot
+    const dir = st.flip ? -1 : 1;
 
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     const hot = st.pop > 0.5; // the active node: a neon (or gray) fill with black text
     if (st.pop > 0.02) {
       ctx.fillStyle = THEME.a(isImp ? 'neon' : 'gray', 0.95 * st.pop);
       ctx.strokeStyle = col; ctx.lineWidth = 1.5;
-      pill(o.x - 12, o.y - fs * 0.85, tw + 8 + 24, fs * 1.7, 10); ctx.fill(); ctx.stroke();
+      pill(st.flip ? o.x - 12 - tw - 8 : o.x - 12, o.y - fs * 0.85, tw + 8 + 24, fs * 1.7, 10); ctx.fill(); ctx.stroke();
     }
     ctx.shadowColor = col; ctx.shadowBlur = (6 + 22 * st.pop) * o.d;
     ctx.fillStyle = hot ? THEME.onNeon : col;
     ctx.beginPath(); ctx.arc(o.x, o.y, (2.6 + 2.4 * st.pop) * o.s, 0, 6.283); ctx.fill();
-    ctx.textBaseline = 'middle';
-    ctx.fillText(n.label, o.x + 8, o.y + 1);
+    ctx.textBaseline = 'middle'; ctx.textAlign = st.flip ? 'right' : 'left';
+    ctx.fillText(n.label, o.x + 8 * dir, o.y + 1);
+    ctx.textAlign = 'left';
     ctx.shadowBlur = 0; ctx.globalAlpha = 1;
   }
 
