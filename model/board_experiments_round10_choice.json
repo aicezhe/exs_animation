@@ -1,0 +1,29 @@
+{
+ "chosen": "B",
+ "why": "B is preferred: higher balanced accuracy than both A and B0 beyond the seed spread, false triggers not higher.",
+ "details": {
+  "B_vs_A": {
+   "bal_diff": 0.09444444444444433,
+   "bal_spread": 0.05091750772173148,
+   "ft_speech_diff": 0.25083612040133785,
+   "ft_speech_spread": 0.7390093576583395,
+   "ft_daily_diff": -0.134228187919463,
+   "ft_daily_spread": 0.6151108315376966,
+   "ok": true
+  },
+  "B_vs_B0": {
+   "bal_diff": 0.02499999999999991,
+   "bal_spread": 0.01443375672974072,
+   "ft_speech_diff": 0.117056856187291,
+   "ft_speech_spread": 0.7390093576583395,
+   "ft_daily_diff": 0.0,
+   "ft_daily_spread": 0.30755541576884826,
+   "ok": true
+  }
+ },
+ "epochs": {
+  "A": 50,
+  "B": 59,
+  "B0": 58
+ }
+}

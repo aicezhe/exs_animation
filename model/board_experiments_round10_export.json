@@ -1,0 +1,13 @@
+{
+ "configuration": "B",
+ "epochs": 59,
+ "bytes": 5728,
+ "params": 1333,
+ "agreement": 0.99,
+ "in_scale": 0.05481527000665665,
+ "in_zp": -53,
+ "out_scale": 0.00390625,
+ "out_zp": -128,
+ "max_logmel": 9.5367431640625e-07,
+ "max_cmvn": 0.0032787322998046875
+}

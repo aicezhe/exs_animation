@@ -1,0 +1,36 @@
+{
+ "ru_train_tag": "speech_ru_anna1",
+ "ru_train_clips": 0,
+ "ru_test_tag": "speech_ru_anna_test",
+ "ru_test_clips": 0,
+ "ru_long_file": "EXS audio speech/speech_ru_anna_02.wav",
+ "ru_long_file_exists": true,
+ "oleg_clips": {
+  "telegram": 0,
+  "elly": 15,
+  "slack": 15,
+  "focus": 15,
+  "noise": 0
+ },
+ "ru_median_abs": 7169.0,
+ "ru_dc": -2560.0,
+ "ru_median_abs_nodc": 6912.0,
+ "ru_clipped": 0.0010555788590604026,
+ "noise_tags": {
+  "keys": 38,
+  "knocks": 38,
+  "moves": 38,
+  "music": 38,
+  "room": 58,
+  "speech_it1": 598,
+  "speech_it2": 598,
+  "speech_it3": 598,
+  "talk": 58,
+  "tv": 38,
+  "voice_other": 58
+ },
+ "speech_test_tags": {
+  "speech_it_loud_test": 598,
+  "speech_it_test": 598
+ }
+}

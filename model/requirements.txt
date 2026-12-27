@@ -1,0 +1,14 @@
+# Python packages used by the scripts that remain in the project (versions of the project's .venv, Python 3.14.6).
+# Install:  python3 -m venv .venv && .venv/bin/pip install -r model/requirements.txt
+# model/*.py, tools/*.py (training, evaluation, export, features, summary):
+numpy==2.5.4
+pandas==3.1.0
+scipy==1.18.1
+scikit-learn==1.9.1
+tensorflow==2.22.0rc0
+librosa==1.0.0
+matplotlib==3.11.2
+# tools/record_long.py, tools/record_serial.py, tools/check_noise.py (USB serial from the board):
+pyserial==3.5
+# Not pinned here: server/receiver.py uses only the Python standard library; tools/make_tts_clips.py needs the macOS `say` command and ffmpeg;
+# opening model/exs.ipynb additionally needs a Jupyter kernel (the .venv has ipykernel 7.4.0).

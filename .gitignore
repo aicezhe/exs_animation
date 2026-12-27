@@ -25,3 +25,20 @@ server/.env.local
 # OS / editors
 .DS_Store
 .vscode/
+firmware/**/secrets.h
+# Feature caches of round 8/9 experiments (rebuilt on demand)
+.round8_cache/
+
+# Added by the project cleanup (archive/ is deliberately NOT ignored: it is in the repository)
+.venv/
+*.bak
+secrets.h
+.env.local
+# Data and audio (files that are already tracked stay tracked; new files must be added with git add -f)
+model/data_*/
+EXS audio*/
+
+# Archived Next.js leftover: dependencies and build output
+archive/server_next/node_modules/
+archive/server_next/.next/
+archive/server_next/next-env.d.ts

@@ -1,0 +1,28 @@
+{
+ "model": "H1, fold ksenia, seed 1",
+ "threshold": 0.9,
+ "first_half": [
+  {
+   "t": 78.5,
+   "word": "slack",
+   "conf": 0.91
+  },
+  {
+   "t": 202.5,
+   "word": "elly",
+   "conf": 0.909
+  },
+  {
+   "t": 238.0,
+   "word": "focus",
+   "conf": 0.912
+  }
+ ],
+ "second_half": [
+  {
+   "t": 401.25,
+   "word": "focus",
+   "conf": 0.941
+  }
+ ]
+}

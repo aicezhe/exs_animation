@@ -1,0 +1,29 @@
+{
+ "variant": "C4",
+ "folds": [
+  {
+   "fold": "anna",
+   "float_bal": 0.5151282897450705,
+   "int8_bal": 0.5186275884827984,
+   "tflite_kb": 5.59375
+  },
+  {
+   "fold": "ksenia",
+   "float_bal": 0.59496336996337,
+   "int8_bal": 0.6141941391941393,
+   "tflite_kb": 5.6875
+  },
+  {
+   "fold": "dani",
+   "float_bal": 1.0,
+   "int8_bal": 1.0,
+   "tflite_kb": 5.6875
+  },
+  {
+   "fold": "diana",
+   "float_bal": 0.6642857142857143,
+   "int8_bal": 0.6642857142857143,
+   "tflite_kb": 5.6875
+  }
+ ]
+}
